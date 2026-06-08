@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 const reports = [
   { id: 'R-1042', front: 'NV-300 Norte', shift: 'Turno A', date: '08 Jun 2026', operator: 'R. Mamani', advance: 5.2, target: 4.0, status: 'aprobado', signed: true, approvedBy: 'Juan Ríos', holes: 42, charged: 40, explosives: '295 kg ANFO', obs: 'Avance normal, roca tipo II.' },
