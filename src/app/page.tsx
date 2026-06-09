@@ -32,7 +32,6 @@ export default function LoginPage() {
         });
 
         if (signUpError) {
-          // If rate limited or other error, fallback to bypass for demo
           console.warn("SignUp Error (bypassing for demo):", signUpError.message);
         }
       } else {
@@ -40,7 +39,17 @@ export default function LoginPage() {
       }
     }
 
-    // Refresh the router to trigger middleware and redirect
+    // Persist user UUID for offline PWA payloads
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { saveUserSession } = await import('@/lib/auth/session');
+        saveUserSession(user.id, user.user_metadata?.full_name);
+      }
+    } catch {
+      // Non-blocking — PWA will fall back to placeholder UUID
+    }
+
     window.location.href = '/dashboard';
   };
 

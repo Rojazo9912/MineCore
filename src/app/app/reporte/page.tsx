@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { localDB, generateLocalId, addToSyncQueue } from '@/lib/db/local';
+import { getUserId } from '@/lib/auth/session';
 
 export default function PwaReportePage() {
   const [advance, setAdvance] = useState('');
@@ -78,13 +79,13 @@ export default function PwaReportePage() {
       const signatureData = canvas ? canvas.toDataURL() : '';
 
       const localId = generateLocalId('rep');
-      const shiftId = '00000000-0000-0000-0000-000000000000'; // TODO: Get from context/auth
+      const shiftId = '00000000-0000-0000-0000-000000000000'; // TODO: Get from shift context
       const frontId = 'f1'; // TODO: Get from context
 
       const reportPayload = {
         front_id: frontId,
         shift_id: shiftId,
-        reported_by: '00000000-0000-0000-0000-000000000000', // TODO: Get from auth
+        reported_by: getUserId(),
         date: new Date().toISOString().split('T')[0],
         status: 'enviado',
         advance_meters: Number(advance) || 0,
