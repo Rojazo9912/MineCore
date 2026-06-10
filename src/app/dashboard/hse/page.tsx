@@ -1,4 +1,6 @@
+import React from 'react';
 import { createClient } from '@/lib/supabase/server';
+
 
 const statusStyles: Record<string, string> = {
   aprobado: 'active',
@@ -201,9 +203,16 @@ export default async function HsePage() {
             <span className="card-title">Checklists Pre-Uso de Maquinaria</span>
           </div>
           {checklists.length === 0 ? (
-            <div className="p-12 text-center text-muted">
-              <div className="text-4xl mb-4">✅</div>
-              <p className="text-sm">No hay checklists registrados.</p>
+            <div className="empty-state-premium">
+              <div className="esp-icon-wrapper" style={{ '--esp-color': 'var(--status-active)' } as React.CSSProperties}>
+                <span className="esp-icon">✅</span>
+                <div className="esp-ring"></div>
+              </div>
+              <h3 className="esp-title">Sin checklists registrados</h3>
+              <p className="esp-desc">
+                Los operadores de campo aún no han enviado inspección pre-uso desde la App. 
+                Los registros aparecerán aquí en tiempo real tras la sincronización.
+              </p>
             </div>
           ) : (
             <div className="table-wrapper">

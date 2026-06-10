@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { saveUserSession } from '@/lib/auth/session';
 
 const profiles = [
-  { id: '1', name: 'R. Mamani', role: 'Jefe de Frente' },
-  { id: '2', name: 'C. López', role: 'Jefe de Frente' },
-  { id: '3', name: 'M. Quispe', role: 'Supervisor' },
-  { id: '4', name: 'H. Torres', role: 'Operador Jumbo' },
+  { id: 'a123e456-e89b-12d3-a456-426614174001', name: 'R. Mamani', role: 'Jefe de Frente' },
+  { id: 'b123e456-e89b-12d3-a456-426614174002', name: 'C. López', role: 'Jefe de Frente' },
+  { id: 'c123e456-e89b-12d3-a456-426614174003', name: 'M. Quispe', role: 'Supervisor' },
+  { id: 'd123e456-e89b-12d3-a456-426614174004', name: 'H. Torres', role: 'Operador Jumbo' },
 ];
 
 export default function PwaLoginPage() {
@@ -30,17 +31,32 @@ export default function PwaLoginPage() {
   }, []);
 
   const handlePinClick = (digit: string) => {
+    if (typeof window !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(40);
+    }
     if (pin.length < 4) {
       setPin(prev => prev + digit);
     }
   };
 
   const handleClearPin = () => {
+    if (typeof window !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(20);
+    }
     setPin('');
   };
 
   const handleLogin = () => {
     if (pin.length === 4) {
+      if (typeof window !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate([60, 30, 60]);
+      }
+      
+      const activeProfile = profiles.find(p => p.id === selectedUser);
+      if (activeProfile) {
+        saveUserSession(activeProfile.id, activeProfile.name);
+      }
+
       setLoading(true);
       // Simulate auth delay and selfie capture
       setTimeout(() => {
@@ -223,14 +239,16 @@ export default function PwaLoginPage() {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.1s;
+          transition: all var(--transition-fast);
           user-select: none;
           -webkit-tap-highlight-color: transparent;
         }
 
         .pin-btn:active:not(:disabled) {
-          background: var(--bg-border);
-          transform: scale(0.95);
+          background: var(--bg-subtle);
+          border-color: var(--brand-primary);
+          box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+          transform: scale(0.92);
         }
 
         .pin-btn:disabled {

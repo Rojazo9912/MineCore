@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
 const navItems = [
   { href: '/dashboard', icon: '📊', label: 'Overview' },
@@ -30,6 +31,42 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [syncStatus] = useState<'online' | 'pending' | 'offline'>('online');
+  const [reportsCount, setReportsCount] = useState<number | null>(null);
+  const [alertsCount, setAlertsCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    async function fetchCounts() {
+      try {
+        // Consultar reportes con estado 'enviado' (pendientes de revisión)
+        const { count: repCount } = await supabase
+          .from('front_reports')
+          .select('*', { count: 'exact', head: true })
+          .eq('status', 'enviado');
+
+        if (repCount !== null) {
+          setReportsCount(repCount);
+        }
+
+        // Consultar logs de alertas no leídas
+        const { count: alCount } = await supabase
+          .from('alert_log')
+          .select('*', { count: 'exact', head: true })
+          .is('read_at', null);
+
+        if (alCount !== null) {
+          setAlertsCount(alCount);
+        }
+      } catch (err) {
+        console.error('Error fetching dynamic counts:', err);
+      }
+    }
+
+    fetchCounts();
+    const interval = setInterval(fetchCounts, 8000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="app-shell">
@@ -48,22 +85,28 @@ export default function DashboardLayout({
         <nav className="sidebar-nav">
           <span className="sidebar-section-label">Operaciones</span>
 
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              id={`nav-${item.label.toLowerCase().replace(/\s/g, '-')}`}
-              className={`nav-item ${pathname === item.href ? 'active' : ''}`}
-            >
-              <span className="nav-item-icon" aria-hidden="true">{item.icon}</span>
-              <span>{item.label}</span>
-              {item.badge ? (
-                <span className="nav-badge" aria-label={`${item.badge} pendientes`}>
-                  {item.badge}
-                </span>
-              ) : null}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            let badgeValue = item.badge;
+            if (item.label === 'Reportes') badgeValue = reportsCount !== null ? reportsCount : 0;
+            if (item.label === 'Alertas') badgeValue = alertsCount !== null ? alertsCount : 0;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                id={`nav-${item.label.toLowerCase().replace(/\s/g, '-')}`}
+                className={`nav-item ${pathname === item.href ? 'active' : ''}`}
+              >
+                <span className="nav-item-icon" aria-hidden="true">{item.icon}</span>
+                <span>{item.label}</span>
+                {badgeValue && badgeValue > 0 ? (
+                  <span className="nav-badge" aria-label={`${badgeValue} pendientes`}>
+                    {badgeValue}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
 
           <span className="sidebar-section-label" style={{ marginTop: 'var(--space-4)' }}>
             Administración

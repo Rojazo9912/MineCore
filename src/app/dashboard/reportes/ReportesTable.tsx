@@ -30,11 +30,101 @@ export default function ReportesTable({ reports }: { reports: ReportRow[] }) {
 
   if (reports.length === 0) {
     return (
-      <div className="card">
-        <div className="p-12 text-center text-muted">
-          <div className="text-4xl mb-4">📋</div>
-          <p className="text-sm">No hay reportes para mostrar.</p>
+      <div className="card glassmorphic empty-state-container">
+        <div className="empty-state-content">
+          <div className="empty-state-icon-wrapper">
+            <span className="empty-state-icon">📋</span>
+            <div className="empty-state-pulse-ring"></div>
+          </div>
+          <h3 className="empty-state-title">Historial de Reportes Vacío</h3>
+          <p className="empty-state-desc">
+            Aún no se han recibido reportes del turno actual. Los registros se sincronizan automáticamente desde las PWAs de campo cuando detectan conexión.
+          </p>
+          <button 
+            onClick={() => window.location.reload()} 
+            className="btn btn-primary btn-sm flex items-center gap-2"
+            style={{ margin: '0 auto', display: 'inline-flex' }}
+          >
+            <span>🔄</span> Actualizar Panel
+          </button>
         </div>
+
+        <style>{`
+          .empty-state-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 380px;
+            padding: var(--space-10);
+            background: linear-gradient(135deg, rgba(17, 19, 24, 0.6) 0%, rgba(26, 29, 36, 0.6) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--bg-border);
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            border-radius: var(--radius-xl);
+          }
+
+          .empty-state-content {
+            max-width: 440px;
+            margin: 0 auto;
+          }
+
+          .empty-state-icon-wrapper {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto var(--space-6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(245, 158, 11, 0.08);
+            border-radius: var(--radius-full);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: var(--brand-primary);
+            font-size: 2.2rem;
+          }
+
+          .empty-state-icon {
+            z-index: 2;
+            animation: float-icon 3s ease-in-out infinite;
+          }
+
+          .empty-state-pulse-ring {
+            position: absolute;
+            inset: -4px;
+            border: 2px solid var(--brand-primary);
+            border-radius: var(--radius-full);
+            opacity: 0.15;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+          }
+
+          .empty-state-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+            letter-spacing: -0.02em;
+          }
+
+          .empty-state-desc {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
+            line-height: 1.6;
+          }
+
+          @keyframes float-icon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+          }
+
+          @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 0.2; }
+            50% { transform: scale(1.1); opacity: 0; }
+            100% { transform: scale(0.9); opacity: 0.2; }
+          }
+        `}</style>
       </div>
     );
   }

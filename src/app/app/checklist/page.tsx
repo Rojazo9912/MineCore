@@ -29,6 +29,10 @@ export default function PwaChecklistPage() {
   const progress = (completedCount / totalCount) * 100;
 
   const handleStatus = (id: string, status: ItemStatus) => {
+    // Haptic feedback on each tap
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(status === 'fail' ? [30, 10, 30] : 25);
+    }
     setStatuses(prev => ({ ...prev, [id]: status }));
   };
 
@@ -152,11 +156,42 @@ export default function PwaChecklistPage() {
       <div className="mb-6 sticky top-0 z-20 bg-base pt-2 pb-4 border-b border-solid border-border">
         <div className="flex justify-between text-xs font-bold text-muted uppercase tracking-wider mb-2">
           <span>Progreso de Inspección</span>
-          <span>{completedCount} / {totalCount}</span>
+          <span style={{
+            color: completedCount === totalCount
+              ? 'var(--status-active)'
+              : completedCount >= Math.floor(totalCount / 2)
+              ? 'var(--brand-primary)'
+              : 'var(--text-muted)'
+          }}>
+            {completedCount} / {totalCount}
+          </span>
         </div>
         <div className="progress-bar h-2 bg-subtle">
-          <div className="progress-fill bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+          <div
+            className="progress-fill transition-all duration-500"
+            style={{
+              width: `${progress}%`,
+              background: completedCount === totalCount
+                ? 'var(--status-active)'
+                : completedCount >= Math.floor(totalCount / 2)
+                ? 'linear-gradient(90deg, var(--brand-primary), var(--status-active))'
+                : 'var(--status-danger)',
+              boxShadow: completedCount === totalCount
+                ? '0 0 8px rgba(34,197,94,0.5)'
+                : 'none',
+            }}
+          />
         </div>
+        {completedCount < totalCount && (
+          <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 'var(--space-2)' }}>
+            {totalCount - completedCount} ítem{totalCount - completedCount !== 1 ? 's' : ''} pendiente{totalCount - completedCount !== 1 ? 's' : ''}
+          </p>
+        )}
+        {completedCount === totalCount && (
+          <p style={{ fontSize: '11px', color: 'var(--status-active)', marginTop: 'var(--space-2)', fontWeight: 600 }}>
+            ✓ Inspección completa — listo para firmar
+          </p>
+        )}
       </div>
 
       {/* Checklist Items */}

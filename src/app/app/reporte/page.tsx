@@ -80,7 +80,7 @@ export default function PwaReportePage() {
 
       const localId = generateLocalId('rep');
       const shiftId = '00000000-0000-0000-0000-000000000000'; // TODO: Get from shift context
-      const frontId = 'f1'; // TODO: Get from context
+      const frontId = 'd21e8e4a-bb10-4100-80d5-5d93e6c0c279'; // NV-300 Norte
 
       const reportPayload = {
         front_id: frontId,

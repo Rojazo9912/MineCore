@@ -50,14 +50,24 @@ export default function PwaExplosivosPage() {
       const userId = getUserId();
       const shiftId = '00000000-0000-0000-0000-000000000000'; // TODO: get from shift context
 
+      const frontUuids: Record<string, string> = {
+        'NV-300 Norte': 'd21e8e4a-bb10-4100-80d5-5d93e6c0c279',
+        'NV-300 Sur': 'd21e8e4a-bb10-4100-80d5-5d93e6c0c280',
+        'Rampa Ppal': 'd21e8e4a-bb10-4100-80d5-5d93e6c0c281',
+        'Galería A': 'd21e8e4a-bb10-4100-80d5-5d93e6c0c282',
+        'Subnivel 2': 'd21e8e4a-bb10-4100-80d5-5d93e6c0c283',
+        'NV-250 Este': 'd21e8e4a-bb10-4100-80d5-5d93e6c0c284',
+      };
+      const frontId = frontUuids[front] || 'd21e8e4a-bb10-4100-80d5-5d93e6c0c279';
+
       const payload = {
         product_name: product,
         lot_number: lot,
-        front_name: front,
+        front_id: frontId,
         quantity_requested: Number(requested),
         quantity_used: Number(used),
         quantity_returned: Number(returned) || 0,
-        reported_by: userId,
+        recorded_by: userId,
         shift_id: shiftId,
         status: 'enviado',
         local_id: localId,
@@ -67,7 +77,7 @@ export default function PwaExplosivosPage() {
       await localDB.explosiveRecords.add({
         localId,
         shiftId,
-        frontId: front,
+        frontId: frontId,
         productName: product,
         unit: 'kg',
         lotNumber: lot,

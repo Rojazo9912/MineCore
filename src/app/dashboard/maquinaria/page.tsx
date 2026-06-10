@@ -116,9 +116,15 @@ export default async function MaquinariaPage() {
 
       <h2 className="text-lg font-bold mb-4 mt-8">Flota Activa (Turno)</h2>
       {fleet.length === 0 ? (
-        <div className="card mb-8 p-12 text-center text-muted">
-          <div className="text-4xl mb-4">🚜</div>
-          <p className="text-sm">No hay equipos registrados.</p>
+        <div className="empty-state-premium mb-8">
+          <div className="esp-icon-wrapper">
+            <span className="esp-icon">🚜</span>
+            <div className="esp-ring"></div>
+          </div>
+          <h3 className="esp-title">Sin Equipos Registrados</h3>
+          <p className="esp-desc">
+            No hay maquinaria registrada en el proyecto actual. Ve a Administración → Equipos para añadir la flota.
+          </p>
         </div>
       ) : (
         <div className="grid-3 mb-8">
@@ -179,9 +185,10 @@ export default async function MaquinariaPage() {
           <span className="card-title">Tiempos Muertos del Turno</span>
         </div>
         {downtimes.length === 0 ? (
-          <div className="p-12 text-center text-muted">
-            <div className="text-4xl mb-4">✅</div>
-            <p className="text-sm">Sin tiempos muertos registrados en este turno.</p>
+          <div className="empty-state-green p-8 text-center">
+            <div style={{ fontSize: '2.5rem', marginBottom: 'var(--space-3)' }}>✅</div>
+            <div style={{ fontWeight: 'var(--font-semibold)', color: 'var(--status-active)', marginBottom: 'var(--space-1)' }}>Turno sin tiempos muertos</div>
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Excelente disponibilidad de flota — no se han registrado detenciones.</div>
           </div>
         ) : (
           <div className="table-wrapper">
